@@ -10,6 +10,36 @@ class UsuarioController {
             res.status(500).json({ mensaje: 'Error del Servidor' });
         }
     }
+
+        async login(req, res){
+        try {
+            // 1. Saco email y clave de lo que mandó React
+            const { email, clave } = req.body;
+
+            // 2. Si falta alguno, corto acá (400 = pedido mal hecho)
+            if( !email || !clave ){
+                return res.status(400).json({ mensaje: 'Faltan email o clave', datos: {} });
+            }
+
+            // 3. Busco en Mongo el usuario con ese email
+            const usuario = await Usuario.findOne({ email });
+
+            // 4. Si no existe o la clave no coincide (401 = no autorizado)
+            if( !usuario || usuario.clave !== clave ){
+                return res.status(401).json({ mensaje: 'Email o clave incorrectos', datos: {} });
+            }
+
+            // 5. Todo bien: devuelvo el usuario SIN la clave, con su rol
+            res.json({
+                mensaje: 'Login correcto',
+                datos: { _id: usuario._id, nombre: usuario.nombre, email: usuario.email, rol: usuario.rol }
+            });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ mensaje: 'Error del Servidor' });
+        }
+    }
+
     async getById(req, res){
         try {
             const id = req.params.uid;

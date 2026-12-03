@@ -5,6 +5,7 @@ const controller = new UsuarioController();
 
 const router = express.Router();
 
+router.post('/login',  controller.login   );
 router.get('/',        controller.getAll  );
 router.get('/:uid',    controller.getById );
 router.post('/',       controller.create  );
