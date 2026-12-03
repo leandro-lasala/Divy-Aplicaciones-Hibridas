@@ -15,6 +15,10 @@ const esquema = mongoose.Schema({
         type: String,
         default: 'General'
     },
+    usuario: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'usuario'
+    },
     creado: {
         type: Date,
         default: Date.now
