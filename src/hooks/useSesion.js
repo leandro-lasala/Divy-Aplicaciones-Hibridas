@@ -1,45 +1,24 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { supabase } from "../lib/supabase.js";
 
 export function useSesion() {
   const navigate = useNavigate();
-  const [usuario, setUsuario] = useState(null);
 
-  // Verificar si el usuario tiene una sesión activa
+  // Leo el usuario que guardó el Login (si no hay nada, queda null)
+  const [usuario] = useState(() =>
+    JSON.parse(localStorage.getItem("usuario"))
+  );
+
+  // Si no hay usuario logueado, lo mando al login
   useEffect(() => {
-    async function verificarSesion() {
-      const { data: { session }, error } =
-        await supabase.auth.getSession();
-
-      if (error || !session) {
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      const { data: usuarioData, error: errorUsuario } =
-        await supabase.auth.getUser();
-
-      if (errorUsuario || !usuarioData.user) {
-        navigate("/login", { replace: true });
-        return;
-      }
-
-      setUsuario(usuarioData.user);
+    if (!usuario) {
+      navigate("/login", { replace: true });
     }
+  }, [usuario, navigate]);
 
-    verificarSesion();
-  }, [navigate]);
-
-  // Cerrar sesión
-  async function cerrarSesion() {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      alert("No se pudo cerrar la sesión.");
-      return;
-    }
-
+  // Cerrar sesión: borro el usuario guardado y vuelvo al login
+  function cerrarSesion() {
+    localStorage.removeItem("usuario");
     navigate("/login");
   }
 

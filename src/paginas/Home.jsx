@@ -34,11 +34,7 @@ function Home() {
   } = useGastos();
 
   const { cerrarSesion, usuario } = useSesion();
-  const nombreUsuario =
-    usuario?.user_metadata?.nombre ||
-    usuario?.user_metadata?.name ||
-    usuario?.user_metadata?.full_name ||
-    "Usuario";
+  const nombreUsuario = usuario?.nombre || "Usuario";
   
 
 
@@ -68,7 +64,7 @@ function Home() {
           </button>
         </div>
 
-        <h1>Hola, {usuario?.user_metadata?.nombre || "usuario"}!</h1>
+        <h1>Hola, {nombreUsuario}!</h1>
         <p>Acá tenés un resumen de tu cuenta:</p>
       </header>
 

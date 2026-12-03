@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { supabase } from "../lib/supabase";
 import "./Login.css";
 
 function Login() {
@@ -31,56 +30,33 @@ function Login() {
     setMensaje("");
     setCargando(true);
 
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+       try {
+      // Le mando email y clave a mi API
+      const respuesta = await fetch("/api/usuarios/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, clave: password }),
       });
 
-      if (error) {
-        console.log("Error de Supabase:", error);
-        setMensaje(error.message);
+      const resultado = await respuesta.json();
+
+      if (!respuesta.ok) {
+        // 400 o 401: muestro el mensaje que manda el backend
+        setMensaje(resultado.mensaje);
       } else {
+        // Guardo el usuario (con su rol) para usarlo en las otras páginas
+        localStorage.setItem("usuario", JSON.stringify(resultado.datos));
         navigate("/home");
       }
     } catch {
+      setMensaje("No se pudo conectar con el servidor.");
       setMensaje("No se pudo conectar con Supabase.");
     } finally {
       setCargando(false);
     }
   }
 
-  // ********************Recuperar contraseña*********************
-  async function recuperarPassword() {
-    if (!email.trim()) {
-      setMensaje("Primero ingresá tu email.");
-      return;
-    }
-
-    setMensaje("");
-    setCargando(true);
-
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        email.trim(),
-        {
-          redirectTo: `${window.location.origin}/actualizar-password`,
-        },
-      );
-
-      if (error) {
-        setMensaje(error.message);
-      } else {
-        setMensaje(
-          "Si existe una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.",
-        );
-      }
-    } catch {
-      setMensaje("No se pudo enviar el correo de recuperación.");
-    } finally {
-      setCargando(false);
-    }
-  }
+  
 
   return (
     // *********************************html del login*********************************
@@ -141,14 +117,6 @@ function Login() {
         <p className="login-registro">
           ¿No tenés una cuenta? <Link to="/registro">REGISTRATE</Link>
         </p>
-
-        <button
-          type="button"
-          className="login-olvide"
-          onClick={recuperarPassword}
-        >
-          ¿Olvidaste tu contraseña?
-        </button>
       </div>
     </main>
   );
