@@ -28,12 +28,12 @@ class GastoController {
   }
   async create(req, res) {
     try {
-      const { descripcion, monto, categoria } = req.body;
+      const { descripcion, monto, categoria, usuario } = req.body;
 
       if( !descripcion || !monto ){
     return res.status(400).json({ mensaje: 'Faltan campos obligatorios', datos: {} });
       }
-      const gasto = await Gasto.create({ descripcion, monto, categoria });
+      const gasto = await Gasto.create({ descripcion, monto, categoria, usuario });
 
       res.status(201).json({ mensaje: "Gasto creado", datos: gasto });
     } catch (error) {
