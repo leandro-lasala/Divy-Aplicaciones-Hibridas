@@ -1,11 +1,15 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
-import { crearGasto } from "../servicios/gastos.js";
-import { subirComprobante } from "../servicios/imagenes.js";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router";
+import { crearGasto, editarGasto, obtenerGasto } from "../servicios/gastos.js";
 import "./AgregarGasto.css";
 
 function AgregarGasto() {
   const navigate = useNavigate();
+
+    // Si la URL trae un id (/EditarGasto/:id) estoy editando; si no, creando
+  const { id } = useParams();
+  const editando = Boolean(id);
+
 
   // Estados del formulario
   const [descripcion, setDescripcion] = useState("");
@@ -16,7 +20,20 @@ function AgregarGasto() {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
 
-  // Guardar el gasto en Supabase
+  
+  // Si estoy editando, traigo el gasto de la API y lleno el formulario
+  useEffect(() => {
+    if (!editando) return;
+
+    obtenerGasto(id)
+      .then((gasto) => {
+        setDescripcion(gasto.descripcion);
+        setMonto(gasto.monto);
+      })
+      .catch(() => setError("No se pudo cargar el gasto."));
+  }, [id, editando]);
+
+    // Guardar el gasto en la API
   async function manejarGuardar(e) {
     e.preventDefault();
     setError("");
@@ -29,18 +46,13 @@ function AgregarGasto() {
     setGuardando(true);
 
     try {
-      let imagenRuta = null;
-
-      if (comprobante) {
-        imagenRuta = await subirComprobante(comprobante);
+      if (editando) {
+        await editarGasto(id, descripcion.trim(), Number(monto), "General");
+        navigate("/home");
+        return;
       }
 
-      await crearGasto(
-        descripcion.trim(),
-        Number(monto),
-        "General",
-        imagenRuta,
-      );
+      await crearGasto(descripcion.trim(), Number(monto), "General");
 
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("Divy", {
@@ -70,7 +82,7 @@ function AgregarGasto() {
           <img src="/Iconos/cross.svg" alt="" />
         </button>
 
-        <h1>Agregar gasto</h1>
+        <h1>{editando ? "Editar gasto" : "Agregar gasto"}</h1>
 
         <button
           type="submit"
@@ -173,29 +185,6 @@ function AgregarGasto() {
             <img src="/Iconos/layer1.svg" alt="" />
             <span>{nota ? "Editar nota" : "Nota"}</span>
           </button>
-        </div>
-
-        <div className="agregar-gasto-comprobante">
-          <span className="agregar-gasto-comprobante-titulo">
-            Adjuntar comprobante (opcional)
-          </span>
-
-          <label
-            htmlFor="comprobante"
-            className="agregar-gasto-comprobante-boton"
-          >
-            <img src="/Iconos/Note_Edit.svg" alt="" />
-            <span>
-              {comprobante ? comprobante.name : "Seleccionar comprobante"}
-            </span>
-          </label>
-          <input
-            type="file"
-            id="comprobante"
-            className="agregar-gasto-comprobante-input"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => setComprobante(e.target.files[0] || null)}
-          />
         </div>
 
         {/* Mensaje de error */}

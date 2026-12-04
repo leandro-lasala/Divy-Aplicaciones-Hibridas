@@ -1,62 +1,79 @@
 
-import { supabase } from '../lib/supabase.js'
+// Todas las llamadas a la API de gastos (backend en Express + MongoDB)
 
-export async function obtenerGastos() {
-  const { data, error } = await supabase
-    .from('gastos')
-    .select('*')
-    .order('creado_en', { ascending: false })
+const URL_API = "/api/gastos";
 
-  if (error) {
-    throw error
-  }
-
-  return data
+// Saco el usuario logueado que guardó el Login
+function usuarioLogueado() {
+  return JSON.parse(localStorage.getItem("usuario"));
 }
 
+// *******************listar gastos**********************
+export async function obtenerGastos() {
+  const respuesta = await fetch(URL_API);
+  const resultado = await respuesta.json();
+
+  if (!respuesta.ok) {
+    throw new Error(resultado.mensaje);
+  }
+
+  return resultado.datos;
+}
+
+// *******************traer un gasto**********************
+export async function obtenerGasto(id) {
+  const respuesta = await fetch(`${URL_API}/${id}`);
+  const resultado = await respuesta.json();
+
+  if (!respuesta.ok) {
+    throw new Error(resultado.mensaje);
+  }
+
+  return resultado.datos;
+}
 
 // *******************crear gasto**********************
+export async function crearGasto(descripcion, monto, categoria) {
+  const respuesta = await fetch(URL_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      descripcion,
+      monto,
+      categoria,
+      usuario: usuarioLogueado()._id, // el gasto queda a nombre de quien lo crea
+    }),
+  });
+  const resultado = await respuesta.json();
 
-export async function crearGasto(descripcion, monto, categoria, imagenRuta = null) {
-  const { data: usuarioData, error: errorUsuario } =
-    await supabase.auth.getUser()
-
-  if (errorUsuario) {
-    throw errorUsuario
+  if (!respuesta.ok) {
+    throw new Error(resultado.mensaje);
   }
 
-  if (!usuarioData.user) {
-    throw new Error('No hay un usuario autenticado')
-  }
-
-  const { data, error } = await supabase
-    .from('gastos')
-    .insert({
-      descripcion: descripcion,
-      monto: monto,
-      categoria: categoria,
-      imagen_ruta: imagenRuta,
-      usuario_id: usuarioData.user.id
-    })
-    .select()
-
-  if (error) {
-    throw error
-  }
-
-  return data
+  return resultado.datos;
 }
 
+// *******************editar gasto**********************
+export async function editarGasto(id, descripcion, monto, categoria) {
+  const respuesta = await fetch(`${URL_API}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ descripcion, monto, categoria }),
+  });
+  const resultado = await respuesta.json();
 
-// *************************Eliminar gasto**********************
+  if (!respuesta.ok) {
+    throw new Error(resultado.mensaje);
+  }
 
+  return resultado.datos;
+}
+
+// *******************eliminar gasto**********************
 export async function eliminarGasto(id) {
-  const { error } = await supabase
-    .from('gastos')
-    .delete()
-    .eq('id', id)
+  const respuesta = await fetch(`${URL_API}/${id}`, { method: "DELETE" });
 
-  if (error) {
-    throw error
+  if (!respuesta.ok) {
+    throw new Error("No se pudo eliminar el gasto");
   }
 }

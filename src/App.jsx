@@ -20,6 +20,7 @@ function App() {
         <Route path="/actualizar-password" element={<ActualizarPassword />} />
         <Route path="/home" element={<Home />} />
         <Route path="/AgregarGasto" element={<AgregarGasto />} />
+        <Route path="/EditarGasto/:id" element={<AgregarGasto />} />
         
       </Routes>
     </BrowserRouter>

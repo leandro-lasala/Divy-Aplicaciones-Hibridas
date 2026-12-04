@@ -1,26 +1,12 @@
-import { obtenerUrlComprobante } from "../servicios/imagenes.js";
 import { useNavigate } from "react-router";
 import { useGastos } from "../hooks/useGastos.js";
 import { useSesion } from "../hooks/useSesion.js";
 import "./Home.css";
 
 function Home() {
-  // *****************visualizar comprobante*********************
-
-  async function verComprobante(ruta) {
-    try {
-      const url = await obtenerUrlComprobante(ruta);
-      window.open(url, "_blank", "noopener,noreferrer");
-    } catch (error) {
-      console.error(error);
-      alert("No se pudo abrir el comprobante.");
-    }
-  }
-
   
   //**********router*************** */
   const navigate = useNavigate();
-
 
 
   ///********hooks*********/
@@ -89,7 +75,7 @@ function Home() {
         {!cargando && !error && gastos.length > 0 && (
           <div className="home-gastos-lista">
             {gastos.map((gasto) => (
-              <div className="home-gasto" key={gasto.id}>
+              <div className="home-gasto" key={gasto._id}>
                 <div className="home-gasto-info">
                   <span className="home-gasto-icono">$</span>
                   <div>
@@ -103,20 +89,19 @@ function Home() {
                     ${Number(gasto.monto).toLocaleString("es-AR")}
                   </strong>
 
-                  {gasto.imagen_ruta && (
-                    <button
-                      type="button"
-                      className="home-gasto-comprobante"
-                      onClick={() => verComprobante(gasto.imagen_ruta)}
-                    >
-                      Ver comprobante
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="home-gasto-eliminar"
+                    onClick={() => navigate(`/EditarGasto/${gasto._id}`)}
+                    aria-label={`Editar ${gasto.descripcion}`}
+                  >
+                    <img src="/Iconos/lapiz.svg" alt="" />
+                  </button>
 
                   <button
                     type="button"
                     className="home-gasto-eliminar"
-                    onClick={() => manejarEliminar(gasto.id)}
+                    onClick={() => manejarEliminar(gasto._id)}
                     aria-label={`Eliminar ${gasto.descripcion}`}
                   >
                     <img src="/Iconos/cross.svg" alt="" />

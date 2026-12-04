@@ -49,7 +49,7 @@ export function useGastos() {
       await eliminarGasto(id);
 
       setGastos((anteriores) =>
-        anteriores.filter((gasto) => gasto.id !== id)
+        anteriores.filter((gasto) => gasto._id !== id)
       );
     } catch (error) {
       console.error(error);
