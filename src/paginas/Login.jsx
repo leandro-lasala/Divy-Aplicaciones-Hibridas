@@ -5,9 +5,7 @@ import "./Login.css";
 
 function Login() {
 
-
-// ******************permisos de notificaciones*********************
-
+  // **************** Pide permiso para mostrar avisos cuando se registra un gasto ****************
   async function solicitarNotificaciones() {
     if (!("Notification" in window)) return;
 
@@ -16,8 +14,7 @@ function Login() {
     }
   }
 
-  // *********************los estados de los inputs y mensajes de error*********************
-
+  // **************** Guarda los campos y el estado del envío para responder al usuario ****************
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [mensaje, setMensaje] = useState("");
@@ -25,6 +22,7 @@ function Login() {
 
   const navigate = useNavigate();
 
+  // **************** Valida el acceso con la API y guarda la sesión antes de abrir el inicio ****************
   async function iniciarSesion(e) {
     e.preventDefault();
     setMensaje("");
@@ -58,8 +56,6 @@ function Login() {
   
 
   return (
-    // *********************************html del login*********************************
-
     <main className="login">
       <div className="login-onda">
         <svg

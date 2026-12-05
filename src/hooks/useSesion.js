@@ -4,19 +4,19 @@ import { useNavigate } from "react-router";
 export function useSesion() {
   const navigate = useNavigate();
 
-  // Leo el usuario que guardó el Login (si no hay nada, queda null)
+  // **************** Recupera la sesión guardada para identificar al usuario actual ****************
   const [usuario] = useState(() =>
     JSON.parse(localStorage.getItem("usuario"))
   );
 
-  // Si no hay usuario logueado, lo mando al login
+  // **************** Las páginas que usan este hook requieren una sesión iniciada ****************
   useEffect(() => {
     if (!usuario) {
       navigate("/login", { replace: true });
     }
   }, [usuario, navigate]);
 
-  // Cerrar sesión: borro el usuario guardado y vuelvo al login
+  // **************** Al salir, limpia la sesión local y vuelve a la pantalla de ingreso ****************
   function cerrarSesion() {
     localStorage.removeItem("usuario");
     navigate("/login");

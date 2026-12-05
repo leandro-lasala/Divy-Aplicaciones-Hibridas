@@ -6,10 +6,9 @@ import { obtenerUsuarios } from "../servicios/usuarios.js";
 import "./Home.css";
 
 function Home() {
-  //**********router*************** */
   const navigate = useNavigate();
 
-  ///********hooks*********/
+  // **************** Reúne los gastos, totales y acciones que muestra el resumen principal ****************
   const {
     gastos,
     cargando,
@@ -24,7 +23,7 @@ function Home() {
 
   const esAdmin = usuario?.rol === "administrador";
 
-  // Si es admin, traigo la lista de usuarios
+  // **************** La lista de cuentas solo se solicita cuando entra un administrador ****************
   const [usuarios, setUsuarios] = useState([]);
 
   useEffect(() => {
@@ -34,8 +33,6 @@ function Home() {
       .then(setUsuarios)
       .catch((error) => console.error(error));
   }, [esAdmin]);
-
-  // ******************************html de la pagina home*********************
 
   return (
     <main className="home">

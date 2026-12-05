@@ -6,8 +6,7 @@ import { registrarUsuario } from "../servicios/usuarios.js";
 
 function Registro() {
 
-  // **********************los estados de los inputs y mensajes de error*********************
-
+  // **************** Guarda lo que se escribe y controla el resultado del registro ****************
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,7 +15,7 @@ function Registro() {
 
   const navigate = useNavigate();
 
-
+  // **************** Crea la cuenta y, si todo sale bien, dirige al usuario al inicio de sesión ****************
     async function manejarRegistro(e) {
     e.preventDefault();
     setMensaje("");
@@ -32,8 +31,6 @@ function Registro() {
       setCargando(false);
     }
   }
-
-// *****************html del registro*********************
 
   return (
     <main className="registro">

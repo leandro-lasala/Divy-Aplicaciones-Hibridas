@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 
+// **************** Define los datos de cada cuenta y asigna el rol cliente si no se indica otro ****************
 const esquema = mongoose.Schema({
     nombre: {
         type: String,

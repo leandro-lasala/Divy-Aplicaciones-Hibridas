@@ -2,14 +2,14 @@
 // En local queda vacío y usa el proxy de Vite; en producción es la URL de Render
 const URL_API = `${import.meta.env.VITE_API_URL || ""}/api/gastos`;
 
-// Saco el usuario logueado que guardó el Login
+// **************** Centraliza la lectura del usuario guardado para asociar sus gastos ****************
 function usuarioLogueado() {
   return JSON.parse(localStorage.getItem("usuario"));
 }
 
 
 
-// *******************traer un gasto**********************
+// **************** Obtiene los gastos visibles para el usuario actual ****************
 export async function obtenerGastos() {
   const usuario = usuarioLogueado();
   if (!usuario) return []; // sin sesión no pido nada
@@ -24,7 +24,7 @@ export async function obtenerGastos() {
   return resultado.datos;
 }
 
-// *******************traer un gasto**********************
+// **************** Busca un gasto puntual para completar el formulario de edición ****************
 export async function obtenerGasto(id) {
   const respuesta = await fetch(`${URL_API}/${id}`);
   const resultado = await respuesta.json();
@@ -36,7 +36,7 @@ export async function obtenerGasto(id) {
   return resultado.datos;
 }
 
-// *******************crear gasto**********************
+// **************** Envía un gasto nuevo y lo vincula con quien inició sesión ****************
 export async function crearGasto(descripcion, monto, categoria) {
   const respuesta = await fetch(URL_API, {
     method: "POST",
@@ -57,7 +57,7 @@ export async function crearGasto(descripcion, monto, categoria) {
   return resultado.datos;
 }
 
-// *******************editar gasto**********************
+// **************** Guarda los cambios del gasto seleccionado ****************
 export async function editarGasto(id, descripcion, monto, categoria) {
   const respuesta = await fetch(`${URL_API}/${id}`, {
     method: "PUT",
@@ -73,7 +73,7 @@ export async function editarGasto(id, descripcion, monto, categoria) {
   return resultado.datos;
 }
 
-// *******************eliminar gasto**********************
+// **************** Elimina de la API el gasto indicado ****************
 export async function eliminarGasto(id) {
   const respuesta = await fetch(`${URL_API}/${id}`, { method: "DELETE" });
 

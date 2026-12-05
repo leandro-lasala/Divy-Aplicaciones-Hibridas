@@ -6,12 +6,11 @@ import "./AgregarGasto.css";
 function AgregarGasto() {
   const navigate = useNavigate();
 
-    // Si la URL trae un id (/EditarGasto/:id) estoy editando; si no, creando
+  // **************** El id de la dirección permite reutilizar este formulario para crear o editar ****************
   const { id } = useParams();
   const editando = Boolean(id);
 
-
-  // Estados del formulario
+  // **************** Estos estados mantienen los datos y mensajes del formulario al día ****************
   const [descripcion, setDescripcion] = useState("");
   const [monto, setMonto] = useState("");
   const [fecha, setFecha] = useState(new Date().toISOString().split("T")[0]);
@@ -20,8 +19,7 @@ function AgregarGasto() {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
 
-  
-  // Si estoy editando, traigo el gasto de la API y lleno el formulario
+  // **************** En modo edición, carga el gasto existente para que se puedan modificar sus datos ****************
   useEffect(() => {
     if (!editando) return;
 
@@ -33,7 +31,7 @@ function AgregarGasto() {
       .catch(() => setError("No se pudo cargar el gasto."));
   }, [id, editando]);
 
-    // Guardar el gasto en la API
+  // **************** Valida el formulario y crea o actualiza el gasto según el modo actual ****************
   async function manejarGuardar(e) {
     e.preventDefault();
     setError("");

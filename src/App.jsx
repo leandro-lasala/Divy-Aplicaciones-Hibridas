@@ -12,6 +12,7 @@ function App() {
   return (
     <div className="app-mobile">
     <BrowserRouter>
+      {/* **************** Las rutas conectan cada pantalla con su dirección **************** */}
       <Routes>
         <Route path="/" element={<Inicio />} />
         <Route path="/login" element={<Login />} />

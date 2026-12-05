@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 dotenv.config();
 
+// **************** La dirección de MongoDB se configura desde las variables de entorno ****************
 const MONGODB_URI = process.env.MONGODB_URI;
 
 const conectarDB = async () => {

@@ -6,7 +6,7 @@ export function useGastos() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
-  // Consultar los gastos en Supabase
+  // **************** Al entrar, carga los gastos y evita actualizar la pantalla si ya se desmontó ****************
   useEffect(() => {
     let activo = true;
 
@@ -37,7 +37,7 @@ export function useGastos() {
     };
   }, []);
 
-  // Eliminar un gasto
+  // **************** Borra el gasto de la API y lo quita de la lista sin volver a cargar todo ****************
   async function manejarEliminar(id) {
     const confirmar = window.confirm("¿Querés eliminar este gasto?");
 
@@ -57,7 +57,7 @@ export function useGastos() {
     }
   }
 
-  // Calcular totales
+  // **************** Estos valores se calculan a partir de la lista actual de gastos ****************
   const totalGastado = gastos.reduce((total, gasto) => {
     return total + Number(gasto.monto);
   }, 0);

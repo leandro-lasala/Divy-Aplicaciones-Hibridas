@@ -1,8 +1,8 @@
-// Llamadas a la API de usuarios
+// **************** Reúne las llamadas que la interfaz necesita para gestionar usuarios ****************
 
 const URL_API = `${import.meta.env.VITE_API_URL || ""}/api/usuarios`;
 
-// *******************listar usuarios (solo lo usa el admin)**********************
+// **************** Lista los usuarios para la vista de administración ****************
 export async function obtenerUsuarios() {
   const respuesta = await fetch(URL_API);
   const resultado = await respuesta.json();
@@ -14,7 +14,7 @@ export async function obtenerUsuarios() {
   return resultado.datos;
 }
 
-// *******************registrar usuario**********************
+// **************** Crea una cuenta nueva con los datos del formulario ****************
 export async function registrarUsuario(nombre, email, clave) {
   const respuesta = await fetch(URL_API, {
     method: "POST",

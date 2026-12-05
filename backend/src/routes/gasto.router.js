@@ -5,6 +5,7 @@ const controller = new GastoController();
 
 const router = express.Router();
 
+// **************** Cada ruta delega una operación de gastos en su controlador ****************
 router.get('/',        controller.getAll  );
 router.get('/:gid',    controller.getById );
 router.post('/',       controller.create  );

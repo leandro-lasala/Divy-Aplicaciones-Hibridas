@@ -5,6 +5,7 @@ const controller = new UsuarioController();
 
 const router = express.Router();
 
+// **************** Expone el inicio de sesión y las operaciones disponibles para usuarios ****************
 router.post('/login',  controller.login   );
 router.get('/',        controller.getAll  );
 router.get('/:uid',    controller.getById );

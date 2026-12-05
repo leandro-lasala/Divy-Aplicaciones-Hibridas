@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+// **************** Define los datos que se guardan por cada gasto y su relación con el usuario ****************
 const esquema = mongoose.Schema({
     descripcion: {
         type: String,

@@ -2,6 +2,7 @@ import Gasto from "../models/gasto.model.js";
 import Usuario from "../models/usuario.model.js";
 
 class GastoController {
+    // **************** Devuelve los gastos permitidos según el rol del usuario que consulta ****************
     async getAll(req, res) {
     try {
       // 1. React me manda el id del usuario logueado: /api/gastos?usuario=ID
@@ -29,7 +30,7 @@ class GastoController {
     }
   }
 
-
+  // **************** Busca un gasto por su id e incluye datos básicos de quien lo creó ****************
   async getById(req, res) {
     try {
       const id = req.params.gid;
@@ -47,7 +48,7 @@ class GastoController {
     }
   }
 
-
+  // **************** Valida los datos mínimos y registra un gasto nuevo ****************
   async create(req, res) {
     try {
       const { descripcion, monto, categoria, usuario } = req.body;
@@ -64,7 +65,7 @@ class GastoController {
     }
   }
 
-
+  // **************** Actualiza los campos del gasto y devuelve el documento actualizado ****************
   async update(req, res) {
     try {
       const id = req.params.gid;
@@ -88,7 +89,7 @@ class GastoController {
     }
   }
 
-  
+  // **************** Elimina el gasto solicitado y avisa si no existía ****************
   async delete(req, res) {
     try {
       const id = req.params.gid;
