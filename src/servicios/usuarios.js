@@ -1,6 +1,6 @@
 // Llamadas a la API de usuarios
 
-const URL_API = "/api/usuarios";
+const URL_API = `${import.meta.env.VITE_API_URL || ""}/api/usuarios`;
 
 // *******************listar usuarios (solo lo usa el admin)**********************
 export async function obtenerUsuarios() {

@@ -1,7 +1,6 @@
 
-// Todas las llamadas a la API de gastos (backend en Express + MongoDB)
-
-const URL_API = "/api/gastos";
+// En local queda vacío y usa el proxy de Vite; en producción es la URL de Render
+const URL_API = `${import.meta.env.VITE_API_URL || ""}/api/gastos`;
 
 // Saco el usuario logueado que guardó el Login
 function usuarioLogueado() {

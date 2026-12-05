@@ -32,7 +32,7 @@ function Login() {
 
        try {
       // Le mando email y clave a mi API
-      const respuesta = await fetch("/api/usuarios/login", {
+      const respuesta = await fetch(`${import.meta.env.VITE_API_URL || ""}/api/usuarios/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, clave: password }),
