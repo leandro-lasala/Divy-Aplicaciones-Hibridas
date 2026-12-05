@@ -17,7 +17,7 @@ Todos los usuarios ven el listado completo de gastos. Cada gasto muestra quién 
 
 ## URLs públicas
 
-- **Frontend (Vercel):** [\[COMPLETAR URL DE VERCEL\]](https://divy-aplicaciones-hibridas.vercel.app/)
+- **Frontend (Vercel):** (https://divy-aplicaciones-hibridas.vercel.app/)
 - **Backend (Render):** https://divy-api-u9fp.onrender.com
 
 
