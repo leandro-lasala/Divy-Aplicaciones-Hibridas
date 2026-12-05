@@ -1,15 +1,35 @@
 import Gasto from "../models/gasto.model.js";
+import Usuario from "../models/usuario.model.js";
 
 class GastoController {
-  async getAll(req, res) {
+    async getAll(req, res) {
     try {
-      const gastos = await Gasto.find().populate("usuario", "nombre email");
+      // 1. React me manda el id del usuario logueado: /api/gastos?usuario=ID
+      const idUsuario = req.query.usuario;
+
+      if (!idUsuario) {
+        return res.status(400).json({ mensaje: "Falta el usuario", datos: [] });
+      }
+
+      // 2. Busco ese usuario para saber su rol
+      const usuario = await Usuario.findById(idUsuario);
+
+      if (!usuario) {
+        return res.status(404).json({ mensaje: "Usuario no encontrado", datos: [] });
+      }
+
+      // 3. Admin: todos los gastos. Cliente: solo los suyos
+      const filtro = usuario.rol === "administrador" ? {} : { usuario: idUsuario };
+
+      const gastos = await Gasto.find(filtro).populate("usuario", "nombre email");
       res.json({ mensaje: "Listado de gastos", datos: gastos });
     } catch (error) {
       console.error(error);
       res.status(500).json({ mensaje: "Error del Servidor" });
     }
   }
+
+
   async getById(req, res) {
     try {
       const id = req.params.gid;
@@ -26,6 +46,8 @@ class GastoController {
       res.status(500).json({ mensaje: "Error del Servidor" });
     }
   }
+
+
   async create(req, res) {
     try {
       const { descripcion, monto, categoria, usuario } = req.body;
@@ -41,6 +63,8 @@ class GastoController {
       res.status(500).json({ mensaje: "Error del Servidor" });
     }
   }
+
+
   async update(req, res) {
     try {
       const id = req.params.gid;
@@ -63,6 +87,8 @@ class GastoController {
       res.status(500).json({ mensaje: "Error del Servidor" });
     }
   }
+
+  
   async delete(req, res) {
     try {
       const id = req.params.gid;

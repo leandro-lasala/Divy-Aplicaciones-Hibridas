@@ -50,7 +50,6 @@ function Login() {
       }
     } catch {
       setMensaje("No se pudo conectar con el servidor.");
-      setMensaje("No se pudo conectar con Supabase.");
     } finally {
       setCargando(false);
     }

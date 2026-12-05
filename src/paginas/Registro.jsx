@@ -1,7 +1,8 @@
 import { Link } from "react-router";
 import "./Registro.css";
 import { useState } from "react";
-import { supabase } from '../lib/supabase.js';
+import { useNavigate } from "react-router";
+import { registrarUsuario } from "../servicios/usuarios.js";
 
 function Registro() {
 
@@ -13,30 +14,23 @@ function Registro() {
   const [mensaje, setMensaje] = useState("");
   const [cargando, setCargando] = useState(false);
 
-  async function registrarUsuario(e) {
+  const navigate = useNavigate();
+
+
+    async function manejarRegistro(e) {
     e.preventDefault();
     setMensaje("");
     setCargando(true);
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          nombre: nombre,
-        },
-      },
-    });
-
-    if (error) {
-      setMensaje(error.message);
-    } else if (data.session) {
-      setMensaje("¡Cuenta creada correctamente!");
-    } else {
-      setMensaje("¡Cuenta creada! Revisá tu correo para confirmarla.");
+    try {
+      await registrarUsuario(nombre, email, password);
+      setMensaje("¡Cuenta creada! Ya podés iniciar sesión.");
+      setTimeout(() => navigate("/login"), 1500);
+    } catch (error) {
+      setMensaje(error.message); // ej: "El email ya está registrado"
+    } finally {
+      setCargando(false);
     }
-
-    setCargando(false);
   }
 
 // *****************html del registro*********************
@@ -60,7 +54,7 @@ function Registro() {
         <h1>Te damos la bienvenida!</h1>
         <p>Crea tu cuenta para ingresar a Divy</p>
 
-        <form className="registro-formulario" onSubmit={registrarUsuario}>
+        <form  className="registro-formulario" onSubmit={manejarRegistro}>
           <div className="registro-campo">
             <label htmlFor="nombre">Nombre</label>
             <input

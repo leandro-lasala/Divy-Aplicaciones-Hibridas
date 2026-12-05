@@ -8,9 +8,14 @@ function usuarioLogueado() {
   return JSON.parse(localStorage.getItem("usuario"));
 }
 
-// *******************listar gastos**********************
+
+
+// *******************traer un gasto**********************
 export async function obtenerGastos() {
-  const respuesta = await fetch(URL_API);
+  const usuario = usuarioLogueado();
+  if (!usuario) return []; // sin sesión no pido nada
+
+  const respuesta = await fetch(`${URL_API}?usuario=${usuario._id}`);
   const resultado = await respuesta.json();
 
   if (!respuesta.ok) {

@@ -1,28 +1,39 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useGastos } from "../hooks/useGastos.js";
 import { useSesion } from "../hooks/useSesion.js";
+import { obtenerUsuarios } from "../servicios/usuarios.js";
 import "./Home.css";
 
 function Home() {
-  
   //**********router*************** */
   const navigate = useNavigate();
 
-
   ///********hooks*********/
   const {
-  gastos,
-  cargando,
-  error,
-  manejarEliminar,
-  totalGastado,
-  cantidadGastos,
+    gastos,
+    cargando,
+    error,
+    manejarEliminar,
+    totalGastado,
+    cantidadGastos,
   } = useGastos();
 
   const { cerrarSesion, usuario } = useSesion();
   const nombreUsuario = usuario?.nombre || "Usuario";
-  
 
+  const esAdmin = usuario?.rol === "administrador";
+
+  // Si es admin, traigo la lista de usuarios
+  const [usuarios, setUsuarios] = useState([]);
+
+  useEffect(() => {
+    if (!esAdmin) return;
+
+    obtenerUsuarios()
+      .then(setUsuarios)
+      .catch((error) => console.error(error));
+  }, [esAdmin]);
 
   // ******************************html de la pagina home*********************
 
@@ -64,7 +75,9 @@ function Home() {
         </div>
 
         {cargando && <p className="home-gastos-estado">Cargando gastos...</p>}
-        {error && <p className="home-gastos-estado home-gastos-error">{error}</p>}
+        {error && (
+          <p className="home-gastos-estado home-gastos-error">{error}</p>
+        )}
 
         {!cargando && !error && gastos.length === 0 && (
           <p className="home-gastos-estado">
@@ -80,7 +93,11 @@ function Home() {
                   <span className="home-gasto-icono">$</span>
                   <div>
                     <strong>{gasto.descripcion}</strong>
-                    <span className="home-gasto-detalle">Gasto registrado</span>
+                    <span className="home-gasto-detalle">
+                      {esAdmin
+                        ? `De: ${gasto.usuario?.nombre || "Sin usuario"}`
+                        : "Gasto registrado"}
+                    </span>
                   </div>
                 </div>
 
@@ -112,6 +129,31 @@ function Home() {
           </div>
         )}
       </section>
+
+      {esAdmin && (
+        <section className="home-gastos">
+          <div className="home-gastos-titulo">
+            <div>
+              <h2>Usuarios</h2>
+              <p>Solo lo ve el administrador</p>
+            </div>
+            <span className="home-gastos-cantidad">{usuarios.length}</span>
+          </div>
+
+          <div className="home-gastos-lista">
+            {usuarios.map((u) => (
+              <div className="home-gasto" key={u._id}>
+                <div className="home-gasto-info">
+                  <div>
+                    <strong>{u.nombre}</strong>
+                    <span className="home-gasto-detalle">{u.email} · {u.rol}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="home-saldos">
         <div className="home-tarjeta home-debes">
