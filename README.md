@@ -142,6 +142,7 @@ Desde el Registro solo se crean integrantes. El rol de administrador se asigna d
 
 ## Capturas
 
+![Registro](capturas/register.png)
 ![Login](capturas/login.png)
 ![Home integrante](capturas/home.png)
 ![Home administrador](capturas/home-adm.png)
