@@ -1,149 +1,141 @@
 # Divy
 
-Divy es una aplicación web desarrollada con React que permite registrar y administrar gastos personales de manera sencilla.
+Aplicación web Full Stack para registrar y administrar gastos. Proyecto final de **Aplicaciones Híbridas** (Diseño y Programación Web).
 
-El proyecto fue realizado para el segundo parcial de la materia **Clientes Web Mobile**.
+## Integrantes
 
-## Estado del proyecto
+Fatima Funes, Leandro Lasala, Micaela Carollo
 
-Divy es un proyecto que se encuentra actualmente en desarrollo, por lo que algunas secciones y funcionalidades de la interfaz todavía no están implementadas.
+## Descripción
 
-La aplicación cuenta con las funcionalidades principales desarrolladas para este parcial, como la autenticación de usuarios, la gestión de gastos y el almacenamiento de comprobantes.
+Divy permite a cada usuario registrarse, iniciar sesión y cargar sus gastos (descripción, monto y categoría).
 
-A medida que avance el desarrollo, se incorporarán nuevas funcionalidades y podrán realizarse cambios tanto en el diseño como en el funcionamiento de la aplicación.
+Todos los usuarios ven el listado completo de gastos. Cada gasto muestra quién lo cargó. Lo que cambia según el rol es quién puede editar o borrar:
+
+- **Integrante:** solo edita y borra sus propios gastos.
+- **Administrador:** edita y borra cualquier gasto y además ve la sección de usuarios.
+
+## URLs públicas
+
+- **Frontend (Vercel):** [\[COMPLETAR URL DE VERCEL\]](https://divy-aplicaciones-hibridas.vercel.app/)
+- **Backend (Render):** https://divy-api-u9fp.onrender.com
+
 
 ## Tecnologías utilizadas
 
-- React y Vite para el desarrollo de la interfaz.
-- React Router para la navegación entre pantallas.
-- Supabase Authentication para el registro e inicio de sesión.
-- Supabase Database para almacenar los gastos.
-- Supabase Storage para guardar imágenes de comprobantes.
-- JavaScript y CSS.
+**Frontend**
+- React + Vite
+- React Router
+- Fetch API para comunicarse con el backend
+- JavaScript y CSS
 
-## Funcionalidades
+**Backend**
+- Node.js + Express
+- MongoDB Atlas + Mongoose
+- cors
+- dotenv
 
-- Registro de usuarios mediante correo electrónico y contraseña.
-- Inicio y cierre de sesión.
-- Persistencia de la sesión al recargar la página.
-- Registro de gastos con descripción y monto.
-- Visualización y eliminación de gastos.
-- Cálculo del total gastado y cantidad de gastos.
-- Adjuntar fotografías de comprobantes.
-- Compresión de imágenes antes de subirlas.
-- Visualización de comprobantes mediante enlaces temporales.
-- Notificaciones del navegador al registrar un gasto.
+**Deploy**
+- Vercel (frontend)
+- Render (backend)
+- MongoDB Atlas (base de datos)
 
-## Instalación
+## Arquitectura
 
-**1. Clonar el repositorio**
-
-```bash
-git clone https://github.com/leandro-lasala/divy-app.git
-cd divy-app
+```
+React (Vercel)  ──fetch──>  API REST Express (Render)  ──Mongoose──>  MongoDB Atlas
 ```
 
-**2. Instalar las dependencias**
+```
+/                       Frontend (React + Vite)
+├── src/
+│   ├── paginas/        Login, Registro, Home, AgregarGasto (crear y editar)
+│   ├── servicios/      gastos.js y usuarios.js: los fetch a la API
+│   └── hooks/          useSesion: lee el usuario guardado y protege las rutas
+├── vercel.json         Redirige todas las rutas a index.html (React Router)
+└── backend/            API REST (Node + Express)
+    └── src/
+        ├── index.js    Servidor, CORS, JSON y conexión
+        ├── config/     Conexión a MongoDB
+        ├── models/     Esquemas de usuario y gasto
+        ├── controllers/ Lógica de cada endpoint
+        └── routes/     Rutas /api/usuarios y /api/gastos
+```
+
+**Flujo de los datos:** el usuario hace una acción en React. El servicio hace un `fetch` a la API y la ruta de Express llama al controlador. El controlador usa el modelo de Mongoose para leer o escribir en MongoDB y responde un JSON, que React muestra en pantalla.
+
+Al iniciar sesión, el usuario (`_id`, nombre, email, rol) se guarda en `localStorage`. En cada pedido de gastos se envía su `_id` y el backend busca su rol para decidir si puede modificar.
+
+## Cómo ejecutarlo en local
+
+Requisitos: Node.js y una base de MongoDB (Atlas o local).
+
+**1. Backend**
 
 ```bash
+cd backend
 npm install
 ```
 
-**3. Configurar las variables de entorno**
+Crear `backend/.env`:
 
-Copiar el archivo `.env.ejemplo` y crear uno nuevo llamado `.env`:
-
-```bash
-cp .env.ejemplo .env
 ```
-
-En Windows PowerShell también se puede ejecutar `Copy-Item .env.ejemplo .env`.
-
-Completarlo con los datos del proyecto de Supabase:
-
-```env
-VITE_SUPABASE_URL=URL_DEL_PROYECTO
-VITE_SUPABASE_PUBLISHABLE_KEY=CLAVE_PUBLICA
+MONGODB_URI=mongodb+srv://USUARIO:CLAVE@CLUSTER.mongodb.net/divy
 ```
-
-El archivo `.env` no debe subirse al repositorio.
-
-**4. Configurar Supabase**
-
-- Crear un proyecto en Supabase.
-- Abrir el SQL Editor.
-- Ejecutar el contenido del archivo `supabase.sql`.
-- Configurar Authentication para permitir el registro e inicio de sesión por correo electrónico.
-- Copiar la URL y la clave pública del proyecto a `.env`.
-
-**5. Ejecutar la aplicación**
 
 ```bash
 npm run dev
 ```
 
-Abrir en el navegador la dirección que indique Vite.
+La API queda en `http://localhost:3000`.
 
-## Base de datos y seguridad
+**2. Frontend** (en otra terminal, desde la raíz)
 
-Divy utiliza una tabla llamada `gastos`, que almacena la descripción, el monto, la categoría, la fecha de creación, el usuario propietario y la ruta del comprobante.
+```bash
+npm install
+npm run dev
+```
 
-La tabla tiene activada la seguridad por filas (RLS). Las políticas permiten que cada usuario consulte, cree, modifique y elimine únicamente sus propios gastos.
+La app queda en `http://localhost:5173`. En local, Vite redirige `/api` a `localhost:3000` (proxy en `vite.config.js`).
 
-Los comprobantes se almacenan en un bucket privado llamado `comprobantes`. Cada imagen se guarda dentro de una carpeta identificada con el ID del usuario.
+### Variables de entorno
 
-Las políticas de Storage restringen la subida y consulta de archivos a la carpeta correspondiente al usuario autenticado.
+| Dónde | Variable | Para qué |
+|---|---|---|
+| Backend (Render / `.env`) | `MONGODB_URI` | Conexión a MongoDB Atlas |
+| Frontend (Vercel) | `VITE_API_URL` | URL del backend en producción |
 
-## Funcionalidad elegida: opción B (archivos)
+## Endpoints de la API
 
-Para el cuarto requisito del parcial elegimos la **opción B: almacenamiento de archivos**.
+Base: `https://divy-api-u9fp.onrender.com/api`
 
-Al registrar un gasto, el usuario puede seleccionar una imagen como comprobante.
+### Usuarios
 
-Antes de subirla, la aplicación utiliza Canvas para reducir sus dimensiones y comprimirla en formato JPEG. Después, la imagen se guarda en Supabase Storage y su ruta se registra en la tabla `gastos`.
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/usuarios/login` | Recibe `email` y `clave`. Devuelve el usuario con su rol |
+| GET | `/usuarios` | Lista los usuarios, sin la clave |
+| GET | `/usuarios/:uid` | Trae un usuario |
+| POST | `/usuarios` | Crea un usuario. Si no se manda `rol`, queda `integrante` |
+| PUT | `/usuarios/:uid` | Actualiza un usuario |
+| DELETE | `/usuarios/:uid` | Elimina un usuario |
 
-Desde la pantalla principal, el usuario puede abrir el comprobante asociado a cada gasto mediante una URL temporal generada por Supabase.
+### Gastos
 
-## API del dispositivo: notificaciones
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/gastos?usuario=ID` | Lista todos los gastos con los datos de quien lo cargó |
+| GET | `/gastos/:gid` | Trae un gasto |
+| POST | `/gastos` | Crea un gasto (`descripcion`, `monto`, `categoria`, `usuario`) |
+| PUT | `/gastos/:gid?usuario=ID` | Edita un gasto (solo el dueño o un administrador) |
+| DELETE | `/gastos/:gid?usuario=ID` | Borra un gasto (solo el dueño o un administrador) |
 
-Divy utiliza la API de notificaciones del navegador.
+## Usuarios y roles para probar
 
-Al iniciar sesión, la aplicación solicita permiso para enviar notificaciones, cuando el navegador lo permite.
+| Rol | Email | Clave |
+|---|---|---|
+| Administrador | lean@test.com | 1234 |
+| Integrante | matias@gmail.com | [1234] |
+| Integrante | mica@gmail.com | [1234] |
 
-Cuando el usuario registra un gasto correctamente, se muestra una notificación con la descripción y el monto registrado, siempre que haya concedido el permiso.
-
-Si el navegador no admite esta API o el usuario rechaza el permiso, los gastos pueden seguir registrándose normalmente.
-
-## Pruebas con dos usuarios
-
-Para comprobar el funcionamiento de las políticas RLS se deben realizar pruebas con dos cuentas diferentes.
-
-1. Registrar un gasto desde la primera cuenta.
-2. Cerrar sesión e iniciar con la segunda cuenta.
-3. Verificar que no aparezcan los gastos de la primera cuenta.
-4. Crear un gasto y adjuntar un comprobante desde la segunda cuenta.
-5. Volver a la primera cuenta y verificar que únicamente aparezcan sus propios datos.
-
-## Organización del proyecto
-
-- `src/paginas/`: pantallas de la aplicación.
-- `src/hooks/`: hooks personalizados para organizar la lógica de gastos y sesiones.
-- `src/servicios/`: funciones de comunicación con Supabase.
-- `src/lib/supabase.js`: configuración del cliente de Supabase.
-- `supabase.sql`: estructura de la base de datos y políticas de seguridad.
-- `.env.ejemplo`: ejemplo de las variables de entorno necesarias.
-
-## Integrantes y contribuciones
-
-**Leandro Lasala**
-
-
-**Fátima Funes**
-
-
-**Micaela Carollo**
-
-
-## Cuentas de prueba
-
-Los mails y contraseñas de prueba se proporcionarán al docente por un medio privado, sin incluirlas en el repositorio.
+Desde el Registro solo se crean integrantes. El rol de administrador se asigna directamente en la base de datos, así nadie puede darse permisos de administrador desde la app.
