@@ -19,7 +19,7 @@ export async function registrarUsuario(nombre, email, clave) {
   const respuesta = await fetch(URL_API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nombre, email, clave }), // el rol queda "cliente" por defecto
+    body: JSON.stringify({ nombre, email, clave }), // el rol queda "integrante" por defecto
   });
   const resultado = await respuesta.json();
 

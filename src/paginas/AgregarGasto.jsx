@@ -21,15 +21,24 @@ function AgregarGasto() {
 
   // **************** En modo edición, carga el gasto existente para que se puedan modificar sus datos ****************
   useEffect(() => {
-    if (!editando) return;
+  if (!editando) return;
 
-    obtenerGasto(id)
-      .then((gasto) => {
-        setDescripcion(gasto.descripcion);
-        setMonto(gasto.monto);
-      })
-      .catch(() => setError("No se pudo cargar el gasto."));
-  }, [id, editando]);
+  obtenerGasto(id)
+    .then((gasto) => {
+      // Si entra por URL a un gasto ajeno y no es admin, lo mando al inicio
+      const usuario = JSON.parse(localStorage.getItem("usuario"));
+      const esDueno = gasto.usuario?._id === usuario?._id;
+
+      if (usuario?.rol !== "administrador" && !esDueno) {
+        navigate("/home");
+        return;
+      }
+
+      setDescripcion(gasto.descripcion);
+      setMonto(gasto.monto);
+    })
+    .catch(() => setError("No se pudo cargar el gasto."));
+}, [id, editando, navigate]);
 
   // **************** Valida el formulario y crea o actualiza el gasto según el modo actual ****************
   async function manejarGuardar(e) {

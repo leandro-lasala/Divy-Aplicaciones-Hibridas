@@ -23,6 +23,10 @@ function Home() {
 
   const esAdmin = usuario?.rol === "administrador";
 
+  function puedeModificar(gasto) {
+    return esAdmin || gasto.usuario?._id === usuario?._id;
+  }
+
   // **************** La lista de cuentas solo se solicita cuando entra un administrador ****************
   const [usuarios, setUsuarios] = useState([]);
 
@@ -91,9 +95,9 @@ function Home() {
                   <div>
                     <strong>{gasto.descripcion}</strong>
                     <span className="home-gasto-detalle">
-                      {esAdmin
-                        ? `De: ${gasto.usuario?.nombre || "Sin usuario"}`
-                        : "Gasto registrado"}
+                      {gasto.usuario?._id === usuario?._id
+                        ? "De: vos"
+                        : `De: ${gasto.usuario?.nombre || "Sin usuario"}`}
                     </span>
                   </div>
                 </div>
@@ -103,23 +107,27 @@ function Home() {
                     ${Number(gasto.monto).toLocaleString("es-AR")}
                   </strong>
 
-                  <button
-                    type="button"
-                    className="home-gasto-eliminar"
-                    onClick={() => navigate(`/EditarGasto/${gasto._id}`)}
-                    aria-label={`Editar ${gasto.descripcion}`}
-                  >
-                    <img src="/Iconos/lapiz.svg" alt="" />
-                  </button>
+                  {puedeModificar(gasto) && (
+                    <>
+                      <button
+                        type="button"
+                        className="home-gasto-eliminar"
+                        onClick={() => navigate(`/EditarGasto/${gasto._id}`)}
+                        aria-label={`Editar ${gasto.descripcion}`}
+                      >
+                        <img src="/Iconos/lapiz.svg" alt="" />
+                      </button>
 
-                  <button
-                    type="button"
-                    className="home-gasto-eliminar"
-                    onClick={() => manejarEliminar(gasto._id)}
-                    aria-label={`Eliminar ${gasto.descripcion}`}
-                  >
-                    <img src="/Iconos/cross.svg" alt="" />
-                  </button>
+                      <button
+                        type="button"
+                        className="home-gasto-eliminar"
+                        onClick={() => manejarEliminar(gasto._id)}
+                        aria-label={`Eliminar ${gasto.descripcion}`}
+                      >
+                        <img src="/Iconos/cross.svg" alt="" />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
@@ -143,7 +151,9 @@ function Home() {
                 <div className="home-gasto-info">
                   <div>
                     <strong>{u.nombre}</strong>
-                    <span className="home-gasto-detalle">{u.email} · {u.rol}</span>
+                    <span className="home-gasto-detalle">
+                      {u.email} · {u.rol}
+                    </span>
                   </div>
                 </div>
               </div>

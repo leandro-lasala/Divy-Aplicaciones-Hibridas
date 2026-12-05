@@ -59,7 +59,7 @@ export async function crearGasto(descripcion, monto, categoria) {
 
 // **************** Guarda los cambios del gasto seleccionado ****************
 export async function editarGasto(id, descripcion, monto, categoria) {
-  const respuesta = await fetch(`${URL_API}/${id}`, {
+  const respuesta = await fetch(`${URL_API}/${id}?usuario=${usuarioLogueado()._id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ descripcion, monto, categoria }),
@@ -75,9 +75,12 @@ export async function editarGasto(id, descripcion, monto, categoria) {
 
 // **************** Elimina de la API el gasto indicado ****************
 export async function eliminarGasto(id) {
-  const respuesta = await fetch(`${URL_API}/${id}`, { method: "DELETE" });
+  const respuesta = await fetch(`${URL_API}/${id}?usuario=${usuarioLogueado()._id}`, {
+    method: "DELETE",
+  });
 
   if (!respuesta.ok) {
-    throw new Error("No se pudo eliminar el gasto");
+    const resultado = await respuesta.json();
+    throw new Error(resultado.mensaje);
   }
 }
