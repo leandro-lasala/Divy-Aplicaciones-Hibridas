@@ -139,3 +139,10 @@ Base: `https://divy-api-u9fp.onrender.com/api`
 | Integrante | mica@gmail.com | [1234] |
 
 Desde el Registro solo se crean integrantes. El rol de administrador se asigna directamente en la base de datos, así nadie puede darse permisos de administrador desde la app.
+
+## Capturas
+
+![Login](capturas/login.png)
+![Home integrante](capturas/home.png)
+![Home administrador](capturas/home-adm.png)
+![Agregar gasto](capturas/gastos.png)
